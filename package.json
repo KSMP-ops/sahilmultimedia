@@ -23,6 +23,7 @@
     "framer-motion": "^15.0.3",
     "groq": "^7.1.0",
     "lucide-react": "^1.92.0",
+    "mongodb": "^8.0.0",
     "next": "^16.5.2",
     "next-sanity": "^13.5.2",
     "react": "^19.3.1",
