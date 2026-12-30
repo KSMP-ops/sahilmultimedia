@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Calendar, Check, ChevronDown, Clock } from "lucide-react";
 import PaperPlaneButton from "../components/ui/PaperPlaneButton";
 import { getSiteIcon } from "../components/ui/SiteIcon";
+import { blogPosts } from "../data/blog";
 import { services } from "../data/services";
 import {
   agencyFaqs,
@@ -467,6 +468,59 @@ export default function Home() {
             <b>SAHIL Multimedia</b>
             <small>Building better business, together</small>
           </span>
+        </div>
+      </section>
+
+      <section className="bw-insights page-gutter">
+        <div className="bw-section-head">
+          <div>
+            <p className="bw-eyebrow">Insights &amp; blog</p>
+            <h2>
+              Latest guides from
+              <br />
+              our <em>blog.</em>
+            </h2>
+          </div>
+          <Link className="bw-textlink" href="/blog">
+            View all blog posts <ArrowUpRight size={16} />
+          </Link>
+        </div>
+        <div className="blog-grid sm-container">
+          {blogPosts.slice(0, 3).map((post) => (
+            <Link
+              className="blog-card"
+              href={`/blog/${post.slug}`}
+              key={post.slug}
+            >
+              <div className={`blog-card-cover blog-accent-${post.accent}`}>
+                <span className="blog-category-badge blog-badge-light">
+                  {post.category}
+                </span>
+                <div className="blog-card-tags">
+                  {post.tags.slice(0, 2).map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="blog-card-body">
+                <div className="blog-meta">
+                  <span>
+                    <Calendar size={13} aria-hidden="true" />
+                    {post.publishedDate}
+                  </span>
+                  <span>
+                    <Clock size={13} aria-hidden="true" />
+                    {post.readTime}
+                  </span>
+                </div>
+                <h3>{post.title}</h3>
+                <p>{post.excerpt}</p>
+                <span className="blog-read-more">
+                  Read article <ArrowUpRight size={15} aria-hidden="true" />
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
