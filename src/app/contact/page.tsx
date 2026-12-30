@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Check, Clock, Mail, MapPin, Phone } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  Clock,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
 import ContactForm from "../../components/contact/ContactForm";
+import { agencyFaqs, heroServiceTags } from "../../data/siteContent";
 
 export const metadata: Metadata = {
   title: "Contact | SAHIL Multimedia",
   description:
-    "Contact SAHIL Multimedia in Thane and Mumbai to discuss web development, digital marketing, business software, or certification consulting.",
+    "Contact SAHIL Multimedia in Thane and Mumbai to discuss web development, SEO, GEO & AIO, PPC, social media, mobile apps, business software, or certification consulting.",
 };
 
 const MAPS_LINK =
@@ -100,7 +109,8 @@ export default function ContactPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Open in Google Maps <ArrowUpRight size={14} aria-hidden="true" />
+                    Open in Google Maps{" "}
+                    <ArrowUpRight size={14} aria-hidden="true" />
                   </a>
                 </div>
               </article>
@@ -121,7 +131,9 @@ export default function ContactPage() {
               <ol>
                 {nextSteps.map((step) => (
                   <li key={step.title}>
-                    <span><Check size={14} aria-hidden="true" /></span>
+                    <span>
+                      <Check size={14} aria-hidden="true" />
+                    </span>
                     <div>
                       <strong>{step.title}</strong>
                       <p>{step.description}</p>
@@ -133,6 +145,38 @@ export default function ContactPage() {
           </div>
 
           <ContactForm />
+        </div>
+      </section>
+
+      <section className="sm-band sm-band-lilac page-gutter">
+        <div className="sm-band-head">
+          <div>
+            <p className="eyebrow">What we can help with</p>
+            <h2>
+              Explore services before we <em>talk.</em>
+            </h2>
+          </div>
+          <Link className="text-link" href="/services">
+            See all services <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="sm-tags-wrap sm-container" aria-label="Services you can enquire about">
+          {heroServiceTags.map((tag) => (
+            <Link className="bw-hero-tag" href={tag.href} key={tag.label}>
+              {tag.label}
+            </Link>
+          ))}
+        </div>
+        <div className="bw-faq-list sm-container sm-contact-faqs">
+          {agencyFaqs.slice(0, 4).map((faq) => (
+            <details className="bw-faq-item" key={faq.question}>
+              <summary>
+                <span>{faq.question}</span>
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
         </div>
       </section>
 

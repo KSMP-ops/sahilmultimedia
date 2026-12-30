@@ -5,60 +5,16 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Award,
-  BadgeCheck,
-  BarChart3,
   Check,
   ChevronDown,
-  Clock,
-  Code2,
-  Compass,
-  Database,
-  FileCheck2,
-  Gauge,
-  Globe,
-  Layers,
-  Lock,
-  Megaphone,
-  Scale,
-  Search,
-  ShieldCheck,
-  Smartphone,
-  Target,
-  TrendingUp,
-  Workflow,
-  type LucideIcon,
 } from "lucide-react";
 import PaperPlaneButton from "../../../components/ui/PaperPlaneButton";
+import { getSiteIcon } from "../../../components/ui/SiteIcon";
 import {
   getOtherServices,
   getServiceBySlug,
   services,
-  type ServiceIconName,
 } from "../../../data/services";
-
-const iconMap: Record<ServiceIconName, LucideIcon> = {
-  Code2,
-  Search,
-  Database,
-  BadgeCheck,
-  Globe,
-  Smartphone,
-  Gauge,
-  ShieldCheck,
-  TrendingUp,
-  Target,
-  BarChart3,
-  Megaphone,
-  Layers,
-  Clock,
-  Lock,
-  Workflow,
-  Award,
-  FileCheck2,
-  Scale,
-  Compass,
-};
 
 export function generateStaticParams() {
   return services.map((service) => ({ slug: service.slug }));
@@ -95,7 +51,7 @@ export default async function ServiceDetailPage({
   }
 
   const otherServices = getOtherServices(service.slug);
-  const HeroIcon = iconMap[service.icon];
+  const HeroIcon = getSiteIcon(service.icon);
 
   return (
     <main className="inner-page service-detail-page">
@@ -127,7 +83,10 @@ export default async function ServiceDetailPage({
             </div>
           </div>
 
-          <aside className="service-hero-card" aria-label={`${service.title} highlights`}>
+          <aside
+            className="service-hero-card"
+            aria-label={`${service.title} highlights`}
+          >
             <div className="service-hero-card-top">
               <span className="service-hero-icon" aria-hidden="true">
                 <HeroIcon size={24} strokeWidth={1.7} />
@@ -160,7 +119,7 @@ export default async function ServiceDetailPage({
 
         <div className="service-benefits-grid">
           {service.benefits.map((benefit) => {
-            const Icon = iconMap[benefit.icon];
+            const Icon = getSiteIcon(benefit.icon);
             return (
               <article className="service-benefit-card" key={benefit.title}>
                 <span className="service-icon" aria-hidden="true">
@@ -262,8 +221,8 @@ export default async function ServiceDetailPage({
         </div>
 
         <div className="service-other-grid">
-          {otherServices.map((other) => {
-            const Icon = iconMap[other.icon];
+          {otherServices.slice(0, 6).map((other) => {
+            const Icon = getSiteIcon(other.icon);
             return (
               <Link
                 className="service-other-card"
