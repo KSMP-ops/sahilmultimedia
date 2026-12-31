@@ -1,5 +1,3 @@
-import type { ObjectId } from "mongodb";
-import { Resend } from "resend";
 import { getDatabase } from "../../../lib/mongodb";
 
 interface ContactPayload {
@@ -20,23 +18,27 @@ interface ContactEnquiryDocument {
   service: string | null;
   message: string;
   status: "new";
-  emailSent: boolean;
   createdAt: Date;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
 function cleanField(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+}
+
+function describeMongoError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  if (message.includes("<db_password>") || message.includes("<password>")) {
+    return "Database password placeholder is still set in MONGODB_URI.";
+  }
+  if (/bad auth|authentication failed/i.test(message)) {
+    return "Database authentication failed. Check MONGODB_URI / MONGODB_PASSWORD.";
+  }
+  if (/server selection timed out|timed out|ENOTFOUND|ECONNREFUSED/i.test(message)) {
+    return "Could not reach MongoDB Atlas. Check Network Access (allow 0.0.0.0/0).";
+  }
+  return "We could not save your message right now. Please email us directly at sales@sahilmultimedia.com.";
 }
 
 export async function POST(request: Request) {
@@ -84,120 +86,40 @@ export async function POST(request: Request) {
     );
   }
 
-  const hasMongo = Boolean(process.env.MONGODB_URI?.trim());
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-
-  if (!hasMongo && !apiKey) {
+  if (!process.env.MONGODB_URI?.trim()) {
     return Response.json({ ok: true, mode: "mailto_fallback" });
   }
 
   const collectionName =
     process.env.MONGODB_COLLECTION?.trim() || "enquiries";
 
-  let savedToDb = false;
-  let insertedId: ObjectId | null = null;
-  let emailSent = false;
+  try {
+    const db = await getDatabase();
+    const doc: ContactEnquiryDocument = {
+      name,
+      email,
+      phone: phone || null,
+      company: company || null,
+      service: service || null,
+      message,
+      status: "new",
+      createdAt: new Date(),
+    };
+    await db.collection<ContactEnquiryDocument>(collectionName).insertOne(doc);
 
-  if (hasMongo) {
-    try {
-      const db = await getDatabase();
-      const doc: ContactEnquiryDocument = {
-        name,
-        email,
-        phone: phone || null,
-        company: company || null,
-        service: service || null,
-        message,
-        status: "new",
-        emailSent: false,
-        createdAt: new Date(),
-      };
-      const result = await db
-        .collection<ContactEnquiryDocument>(collectionName)
-        .insertOne(doc);
-      insertedId = result.insertedId;
-      savedToDb = true;
-    } catch (error) {
-      console.error("MongoDB insert failed:", error);
-    }
-  }
-
-  if (apiKey) {
-    const toEmail =
-      process.env.CONTACT_TO_EMAIL?.trim() || "sales@sahilmultimedia.com";
-    const fromEmail =
-      process.env.CONTACT_FROM_EMAIL?.trim() ||
-      "SAHIL Multimedia <onboarding@resend.dev>";
-
-    try {
-      const resend = new Resend(apiKey);
-      const { error } = await resend.emails.send({
-        from: fromEmail,
-        to: [toEmail],
-        replyTo: email,
-        subject: `New enquiry from ${name}${service ? ` — ${service}` : ""}`,
-        text: [
-          `Name: ${name}`,
-          `Email: ${email}`,
-          phone ? `Phone: ${phone}` : null,
-          company ? `Company / Website: ${company}` : null,
-          service ? `Service: ${service}` : null,
-          "",
-          "Message:",
-          message,
-        ]
-          .filter((line) => line !== null)
-          .join("\n"),
-        html: `
-          <div style="font-family: Arial, sans-serif; color: #211a2c; line-height: 1.6;">
-            <h2 style="color: #4a168f; margin-bottom: 16px;">New website enquiry</h2>
-            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-            ${phone ? `<p><strong>Phone:</strong> ${escapeHtml(phone)}</p>` : ""}
-            ${company ? `<p><strong>Company / Website:</strong> ${escapeHtml(company)}</p>` : ""}
-            ${service ? `<p><strong>Service:</strong> ${escapeHtml(service)}</p>` : ""}
-            <hr style="border: 0; border-top: 1px solid #e7e0ef; margin: 20px 0;" />
-            <p style="white-space: pre-wrap;">${escapeHtml(message)}</p>
-          </div>
-        `,
-      });
-
-      if (error) {
-        console.error("Contact email failed:", error);
-      } else {
-        emailSent = true;
-      }
-    } catch (error) {
-      console.error("Contact email failed:", error);
-    }
-  }
-
-  if (savedToDb && emailSent && insertedId) {
-    try {
-      const db = await getDatabase();
-      await db
-        .collection<ContactEnquiryDocument>(collectionName)
-        .updateOne({ _id: insertedId }, { $set: { emailSent: true } });
-    } catch (error) {
-      console.error("Failed to update emailSent flag in MongoDB:", error);
-    }
-  }
-
-  if (!savedToDb && !emailSent) {
+    return Response.json({
+      ok: true,
+      mode: "sent",
+      savedToDb: true,
+    });
+  } catch (error) {
+    console.error("MongoDB insert failed:", error);
     return Response.json(
       {
         ok: false,
-        error:
-          "We could not send your message right now. Please email us directly at sales@sahilmultimedia.com.",
+        error: describeMongoError(error),
       },
       { status: 500 }
     );
   }
-
-  return Response.json({
-    ok: true,
-    mode: "sent",
-    savedToDb,
-    emailSent,
-  });
 }

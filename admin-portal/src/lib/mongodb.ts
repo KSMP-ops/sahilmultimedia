@@ -10,12 +10,18 @@ function getMongoUri(): string {
     throw new Error("MONGODB_URI is not configured in environment variables.");
   }
 
-  const password = process.env.MONGODB_PASSWORD;
+  const password = process.env.MONGODB_PASSWORD?.trim();
   if (password) {
     const encodedPassword = encodeURIComponent(password);
     return rawUri
       .replace("<db_password>", encodedPassword)
       .replace("<password>", encodedPassword);
+  }
+
+  if (rawUri.includes("<db_password>") || rawUri.includes("<password>")) {
+    throw new Error(
+      "MONGODB_URI still contains the <db_password> placeholder. Replace it with your database user password or set MONGODB_PASSWORD."
+    );
   }
 
   return rawUri;
