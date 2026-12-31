@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import BlogIndexClient from "../../components/blog/BlogIndexClient";
 import PaperPlaneButton from "../../components/ui/PaperPlaneButton";
-import { blogCategories, blogPosts } from "../../data/blog";
+import { blogCategories } from "../../data/blog";
+import { listBlogPosts } from "../../lib/contentStore";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Blog & Insights | SAHIL Multimedia",
@@ -10,7 +13,9 @@ export const metadata: Metadata = {
     "Practical articles on web development, SEO, GEO & AIO, PPC, social media, business software, and ISO & trademark consulting from SAHIL Multimedia.",
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await listBlogPosts({ includeDrafts: false });
+
   return (
     <main className="inner-page blog-page">
       <section className="inner-hero page-gutter">
@@ -27,7 +32,7 @@ export default function BlogPage() {
 
       <section className="blog-index-section page-gutter">
         <div className="sm-container">
-          <BlogIndexClient posts={blogPosts} categories={blogCategories} />
+          <BlogIndexClient posts={posts} categories={blogCategories} />
         </div>
       </section>
 

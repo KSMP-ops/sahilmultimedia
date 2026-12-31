@@ -12,16 +12,14 @@ import {
 } from "lucide-react";
 import PaperPlaneButton from "../../../components/ui/PaperPlaneButton";
 import { getSiteIcon } from "../../../components/ui/SiteIcon";
-import {
-  blogPosts,
-  getBlogPostBySlug,
-  getRelatedPosts,
-} from "../../../data/blog";
 import { getServiceBySlug } from "../../../data/services";
+import {
+  getBlogPost,
+  getRelatedPostsFromList,
+  listBlogPosts,
+} from "../../../lib/contentStore";
 
-export function generateStaticParams() {
-  return blogPosts.map((post) => ({ slug: post.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -29,7 +27,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = await getBlogPost(slug, { includeDrafts: false });
 
   if (!post) {
     return { title: "Article Not Found | SAHIL Multimedia" };
@@ -47,13 +45,14 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const allPosts = await listBlogPosts({ includeDrafts: false });
+  const post = allPosts.find((item) => item.slug === slug);
 
   if (!post) {
     notFound();
   }
 
-  const relatedPosts = getRelatedPosts(post.slug, 3);
+  const relatedPosts = getRelatedPostsFromList(allPosts, post.slug, 3);
   const relatedServices = post.relatedServiceSlugs
     .map((serviceSlug) => getServiceBySlug(serviceSlug))
     .filter((service): service is NonNullable<typeof service> => Boolean(service));
@@ -91,34 +90,47 @@ export default async function BlogPostPage({
               <span key={tag}>#{tag}</span>
             ))}
           </div>
+
+          {post.coverImageUrl && (
+            <div className="blog-article-cover-wrap">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={post.coverImageUrl}
+                alt={post.title}
+                className="blog-article-cover"
+              />
+            </div>
+          )}
         </div>
       </section>
 
       <section className="blog-article-content page-gutter">
         <div className="blog-article-layout">
           <article className="blog-prose">
-            <aside className="blog-takeaways">
-              <p className="eyebrow">Key takeaways</p>
-              <ul>
-                {post.keyTakeaways.map((point) => (
-                  <li key={point}>
-                    <Check size={15} aria-hidden="true" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </aside>
+            {post.keyTakeaways.length > 0 && (
+              <aside className="blog-takeaways">
+                <p className="eyebrow">Key takeaways</p>
+                <ul>
+                  {post.keyTakeaways.map((point) => (
+                    <li key={point}>
+                      <Check size={15} aria-hidden="true" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
 
             {post.sections.map((section) => (
               <section className="blog-prose-section" key={section.heading}>
                 <h2>{section.heading}</h2>
-                {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
+                {section.paragraphs.map((paragraph, idx) => (
+                  <p key={`${section.heading}-p-${idx}`}>{paragraph}</p>
                 ))}
                 {section.bullets && (
                   <ul>
-                    {section.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
+                    {section.bullets.map((bullet, idx) => (
+                      <li key={`${section.heading}-b-${idx}`}>{bullet}</li>
                     ))}
                   </ul>
                 )}
@@ -206,6 +218,14 @@ export default async function BlogPostPage({
               key={related.slug}
             >
               <div className={`blog-card-cover blog-accent-${related.accent}`}>
+                {related.coverImageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={related.coverImageUrl}
+                    alt={related.title}
+                    className="blog-cover-media"
+                  />
+                )}
                 <span className="blog-category-badge blog-badge-light">
                   {related.category}
                 </span>

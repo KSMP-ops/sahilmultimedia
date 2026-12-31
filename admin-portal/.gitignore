@@ -1,0 +1,16 @@
+/node_modules/
+/.next/
+/out/
+/build/
+/.vercel/
+/.turbo/
+
+.env*
+!.env.example
+
+/data/cms-store.json
+
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db

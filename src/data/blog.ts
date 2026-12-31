@@ -23,6 +23,10 @@ export interface BlogPost {
   keyTakeaways: string[];
   sections: BlogSection[];
   relatedServiceSlugs: string[];
+  coverImageUrl?: string;
+  status?: "published" | "draft";
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export const blogCategories: BlogCategory[] = [

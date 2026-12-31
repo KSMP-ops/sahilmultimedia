@@ -26,7 +26,11 @@ export default function BlogIndexClient({
 
   return (
     <>
-      <div className="blog-filter-bar" role="tablist" aria-label="Filter blog posts by category">
+      <div
+        className="blog-filter-bar"
+        role="tablist"
+        aria-label="Filter blog posts by category"
+      >
         <button
           type="button"
           role="tab"
@@ -38,6 +42,7 @@ export default function BlogIndexClient({
         </button>
         {categories.map((category) => {
           const count = posts.filter((post) => post.category === category).length;
+          if (count === 0) return null;
           const isActive = activeCategory === category;
           return (
             <button
@@ -60,6 +65,14 @@ export default function BlogIndexClient({
           href={`/blog/${featuredPost.slug}`}
         >
           <div className="blog-featured-visual">
+            {featuredPost.coverImageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={featuredPost.coverImageUrl}
+                alt={featuredPost.title}
+                className="blog-cover-media"
+              />
+            )}
             <span className="blog-category-badge blog-badge-light">
               Featured · {featuredPost.category}
             </span>
@@ -100,6 +113,14 @@ export default function BlogIndexClient({
             key={post.slug}
           >
             <div className={`blog-card-cover blog-accent-${post.accent}`}>
+              {post.coverImageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={post.coverImageUrl}
+                  alt={post.title}
+                  className="blog-cover-media"
+                />
+              )}
               <span className="blog-category-badge blog-badge-light">
                 {post.category}
               </span>

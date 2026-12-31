@@ -1,78 +1,49 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, BriefcaseBusiness } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import ProjectsIndexClient from "../../components/projects/ProjectsIndexClient";
 import PaperPlaneButton from "../../components/ui/PaperPlaneButton";
 import { getSiteIcon } from "../../components/ui/SiteIcon";
+import { creativeCategories } from "../../data/projects";
 import {
   heroServiceTags,
   industriesServed,
   projectApproachHighlights,
 } from "../../data/siteContent";
+import { listCreatives } from "../../lib/contentStore";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Projects | SAHIL Multimedia",
+  title: "Projects & Creatives | SAHIL Multimedia",
   description:
-    "A selection of businesses SAHIL Multimedia has supported across industries with web, digital marketing, software, and consulting solutions.",
+    "Explore selected websites, brand creatives, campaigns, and digital projects delivered by SAHIL Multimedia across industries.",
 };
 
-const clients = [
-  "Costa Power Industries Pvt. Ltd.",
-  "Kalyani SwitchGears",
-  "Ophais Electric India Pvt. Ltd.",
-  "Garud & Associates",
-  "Mil India",
-  "Costa UPS Power",
-];
+export default async function ProjectsPage() {
+  const creatives = await listCreatives({ includeDrafts: false });
 
-export default function ProjectsPage() {
   return (
     <main className="inner-page">
       <section className="inner-hero page-gutter">
-        <p className="eyebrow">Selected projects</p>
+        <p className="eyebrow">Selected projects &amp; creatives</p>
         <h1>
           Good work happens <em>together.</em>
         </h1>
         <p className="inner-lead">
           We are proud to have supported organisations across industries with
-          digital experiences, visibility campaigns, and practical business
-          solutions.
+          websites, brand creatives, visibility campaigns, and practical
+          business solutions.
         </p>
       </section>
 
-      <section className="projects-page-section section-pad page-gutter">
-        <div className="section-topline">
-          <div className="section-heading">
-            <p className="eyebrow">Good company to keep</p>
-            <h2>
-              Some of the teams
-              <br />
-              we&apos;ve worked with.
-            </h2>
-          </div>
+      <section className="blog-index-section page-gutter">
+        <div className="sm-container">
+          <ProjectsIndexClient
+            creatives={creatives}
+            categories={creativeCategories}
+          />
         </div>
-        <div className="client-grid">
-          {clients.map((client) => (
-            <div className="client-name" key={client}>
-              <span>{client}</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </div>
-          ))}
-        </div>
-        <a
-          className="project-highlight"
-          href="https://www.upsbatteriesindia.com/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <span className="project-highlight-icon">
-            <BriefcaseBusiness size={17} aria-hidden="true" />
-          </span>
-          <span>
-            <strong>Costa UPS Power</strong>
-            <small>Explore the Costa batteries website</small>
-          </span>
-          <ArrowUpRight size={18} aria-hidden="true" />
-        </a>
       </section>
 
       <section className="sm-band sm-band-lilac page-gutter">
@@ -84,8 +55,8 @@ export default function ProjectsPage() {
             </h2>
           </div>
           <p>
-            Whether it’s a website, campaign, software rollout, or consulting
-            filing, our delivery stays structured and transparent.
+            Whether it’s a website, creative campaign, software rollout, or
+            consulting filing, our delivery stays structured and transparent.
           </p>
         </div>
         <div className="sm-approach-grid sm-container">
