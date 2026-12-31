@@ -29,6 +29,15 @@ export default function ProjectsIndexClient({
     ? filtered.filter((item) => item.slug !== featured.slug)
     : filtered;
 
+  if (creatives.length === 0) {
+    return (
+      <p className="blog-empty">
+        No projects or creatives published yet. New work added from the Admin
+        Studio will appear here automatically.
+      </p>
+    );
+  }
+
   return (
     <>
       <div

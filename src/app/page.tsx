@@ -38,12 +38,6 @@ export const metadata: Metadata = {
     "Web development, SEO, GEO & AIO, PPC, social media, mobile apps, video production, marketplace management, business software and certification consulting in Mumbai and Thane.",
 };
 
-const fallbackClients = [
-  "Costa Power Industries",
-  "Kalyani SwitchGears",
-  "Ophais Electric India",
-];
-
 export default async function Home() {
   const [publishedPosts, publishedCreatives] = await Promise.all([
     listBlogPosts({ includeDrafts: false }),
@@ -51,10 +45,7 @@ export default async function Home() {
   ]);
 
   const featuredWork = publishedCreatives.slice(0, 3);
-  const partnerNames =
-    publishedCreatives.length > 0
-      ? publishedCreatives.slice(0, 6).map((item) => item.clientName)
-      : fallbackClients;
+  const partnerNames = publishedCreatives.slice(0, 6).map((item) => item.clientName);
 
   const leadPost = publishedPosts[0] ?? null;
   const sidePosts = publishedPosts.slice(1, 3);
@@ -253,24 +244,24 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 5. Asymmetric Selected Work Magazine Spread */}
-      <section className="smh-work page-gutter">
-        <div className="smh-container">
-          <div className="smh-section-top">
-            <div>
-              <p className="smh-eyebrow">
-                <span className="smh-eyebrow-bar" /> Selected work &amp; creatives
-              </p>
-              <h2 className="smh-h2">
-                Good work kept in <em>good company.</em>
-              </h2>
+      {/* 5. Asymmetric Selected Work Magazine Spread (populated from Admin Studio) */}
+      {featuredWork.length > 0 && (
+        <section className="smh-work page-gutter">
+          <div className="smh-container">
+            <div className="smh-section-top">
+              <div>
+                <p className="smh-eyebrow">
+                  <span className="smh-eyebrow-bar" /> Selected work &amp; creatives
+                </p>
+                <h2 className="smh-h2">
+                  Good work kept in <em>good company.</em>
+                </h2>
+              </div>
+              <Link className="smh-outline-link" href="/projects">
+                All projects &amp; creatives <ArrowUpRight size={16} />
+              </Link>
             </div>
-            <Link className="smh-outline-link" href="/projects">
-              All projects &amp; creatives <ArrowUpRight size={16} />
-            </Link>
-          </div>
 
-          {featuredWork.length > 0 && (
             <div className="smh-work-spread">
               {featuredWork.map((work, i) => {
                 const isLead = i === 0;
@@ -313,18 +304,20 @@ export default async function Home() {
                 );
               })}
             </div>
-          )}
 
-          <div className="smh-partners-ribbon" aria-label="Businesses we have supported">
-            <span className="smh-partners-label">Trusted partners</span>
-            <div className="smh-partners-list">
-              {partnerNames.map((name) => (
-                <strong key={name}>{name}</strong>
-              ))}
-            </div>
+            {partnerNames.length > 0 && (
+              <div className="smh-partners-ribbon" aria-label="Businesses we have supported">
+                <span className="smh-partners-label">Trusted partners</span>
+                <div className="smh-partners-list">
+                  {partnerNames.map((name) => (
+                    <strong key={name}>{name}</strong>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 6. Asymmetric Bento: Why SAHIL */}
       <section className="smh-why page-gutter">

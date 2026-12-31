@@ -990,6 +990,12 @@ export default function AdminDashboard({
               <h3>All blog posts ({blogs.length})</h3>
             </div>
             <div className="admin-item-list">
+              {blogs.length === 0 && (
+                <p className="admin-empty-text">
+                  No blog posts yet. Fill the form on the left to publish your
+                  first article directly to the website.
+                </p>
+              )}
               {blogs.map((post) => (
                 <article className="admin-item-card" key={post.slug}>
                   <div className="admin-item-top">
@@ -1370,6 +1376,12 @@ export default function AdminDashboard({
               <h3>All creatives &amp; projects ({creatives.length})</h3>
             </div>
             <div className="admin-item-list">
+              {creatives.length === 0 && (
+                <p className="admin-empty-text">
+                  No creatives or projects yet. Fill the form on the left to add
+                  your first item directly to the website.
+                </p>
+              )}
               {creatives.map((item) => (
                 <article className="admin-item-card" key={item.slug}>
                   <div className="admin-item-top">

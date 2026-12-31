@@ -24,6 +24,15 @@ export default function BlogIndexClient({
   const featuredPost = activeCategory === "All" ? filteredPosts[0] : null;
   const gridPosts = featuredPost ? filteredPosts.slice(1) : filteredPosts;
 
+  if (posts.length === 0) {
+    return (
+      <p className="blog-empty">
+        No blog posts published yet. New articles added from the Admin Studio
+        will appear here automatically.
+      </p>
+    );
+  }
+
   return (
     <>
       <div
