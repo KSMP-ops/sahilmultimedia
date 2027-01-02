@@ -82,7 +82,7 @@ export default function SiteFooter() {
         </div>
 
         <div className="footer-bottom">
-          <span>© 2026 SAHIL Multimedia. All rights reserved.</span>
+          <span>© 2027 SAHIL Multimedia. All rights reserved.</span>
           <BackToTopButton />
         </div>
       </div>
